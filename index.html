@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Observer Pattern</title>
+</head>
+<body>
+
+    <h2>Observer Pattern Example</h2>
+
+    <label for="observerName">Observer Name: </label>
+    <input type="text" id="observerName" placeholder="Enter observer name">
+    <button id="addObserverBtn">Add Observer</button>
+    <br><br>
+
+    <button id="notifyBtn">Notify Observers</button>
+
+    <script>
+        class Subject {
+            constructor() {
+                this.observers = [];
+            }
+
+            subscribe(observer) {
+                this.observers.push(observer);
+            }
+
+            unsubscribe(observer) {
+                this.observers = this.observers.filter(obs => obs !== observer);
+            }
+
+            notify(data) {
+                this.observers.forEach(observer => observer.update(data));
+            }
+        }
+
+        class Observer {
+            constructor(name) {
+                this.name = name;
+            }
+
+            update(data) {
+                console.log(`${this.name} received:`, data);
+            }
+        }
+   
+        const subject = new Subject();
+
+        document.getElementById("addObserverBtn").addEventListener("click", () => {
+            const observerName = document.getElementById("observerName").value;
+            if (observerName) {
+                const newObserver = new Observer(observerName);
+                subject.subscribe(newObserver);
+                console.log(`${observerName} has been added as an observer!`);
+                document.getElementById("observerName").value = ""; 
+            } else {
+                console.log("Please enter a name for the observer.");
+            }
+        });
+
+        document.getElementById("notifyBtn").addEventListener("click", () => {
+            const message = "Hi Welcome to SendingEmailApi  ";
+            subject.notify(message);
+        });
+    </script>
+
+</body>
+</html>
