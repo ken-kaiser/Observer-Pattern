@@ -1,69 +1,163 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Observer Pattern</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Observer Pattern / Patrón Observador</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-color: #1f1f2e;
+      --card-color: #2e2e40;
+      --accent-color: #ff4c60;
+      --text-light: #f0f0f0;
+      --input-bg: #444455;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Montserrat', sans-serif;
+      background: linear-gradient(135deg, #1f1f2e, #2a2a3d);
+      color: var(--text-light);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .container {
+      background-color: var(--card-color);
+      padding: 40px;
+      border-radius: 15px;
+      box-shadow: 0 0 20px rgba(0,0,0,0.4);
+      width: 90%;
+      max-width: 500px;
+      text-align: center;
+    }
+
+    h2 {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 10px;
+      font-weight: bold;
+    }
+
+    input {
+      padding: 10px;
+      width: 100%;
+      border: none;
+      border-radius: 8px;
+      background-color: var(--input-bg);
+      color: white;
+      margin-bottom: 20px;
+    }
+
+    button {
+      padding: 12px 20px;
+      margin: 10px 5px;
+      border: none;
+      border-radius: 30px;
+      background-color: var(--accent-color);
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+
+    button:hover {
+      background-color: #ff6b80;
+    }
+
+    .log {
+      margin-top: 20px;
+      background-color: #191927;
+      border-radius: 10px;
+      padding: 10px;
+      height: 150px;
+      overflow-y: auto;
+      font-size: 0.9rem;
+      text-align: left;
+    }
+
+    .log p {
+      margin: 5px 0;
+    }
+  </style>
 </head>
 <body>
 
-    <h2>Observer Pattern Example</h2>
+  <div class="container">
+    <h2>Observer Pattern</h2>
 
-    <label for="observerName">Observer Name: </label>
-    <input type="text" id="observerName" placeholder="Enter observer name">
+    <label for="observerName">Observer Name:</label>
+    <input type="text" id="observerName" placeholder="Enter name" />
+
     <button id="addObserverBtn">Add Observer</button>
-    <br><br>
-
     <button id="notifyBtn">Notify Observers</button>
 
-    <script>
-        class Subject {
-            constructor() {
-                this.observers = [];
-            }
+    <div class="log" id="logOutput"></div>
+  </div>
 
-            subscribe(observer) {
-                this.observers.push(observer);
-            }
+  <script>
+    class Subject {
+      constructor() {
+        this.observers = [];
+      }
 
-            unsubscribe(observer) {
-                this.observers = this.observers.filter(obs => obs !== observer);
-            }
+      subscribe(observer) {
+        this.observers.push(observer);
+      }
 
-            notify(data) {
-                this.observers.forEach(observer => observer.update(data));
-            }
-        }
+      unsubscribe(observer) {
+        this.observers = this.observers.filter(obs => obs !== observer);
+      }
 
-        class Observer {
-            constructor(name) {
-                this.name = name;
-            }
+      notify(data) {
+        this.observers.forEach(observer => observer.update(data));
+      }
+    }
 
-            update(data) {
-                console.log(`${this.name} received:`, data);
-            }
-        }
-   
-        const subject = new Subject();
+    class Observer {
+      constructor(name) {
+        this.name = name;
+      }
 
-        document.getElementById("addObserverBtn").addEventListener("click", () => {
-            const observerName = document.getElementById("observerName").value;
-            if (observerName) {
-                const newObserver = new Observer(observerName);
-                subject.subscribe(newObserver);
-                console.log(`${observerName} has been added as an observer!`);
-                document.getElementById("observerName").value = ""; 
-            } else {
-                console.log("Please enter a name for the observer.");
-            }
-        });
+      update(data) {
+        logMessage(`${this.name} received: ${data}`);
+      }
+    }
 
-        document.getElementById("notifyBtn").addEventListener("click", () => {
-            const message = "Hi Welcome to SendingEmailApi  ";
-            subject.notify(message);
-        });
-    </script>
+    const subject = new Subject();
+    const logOutput = document.getElementById("logOutput");
+
+    function logMessage(message) {
+      const p = document.createElement("p");
+      p.textContent = message;
+      logOutput.appendChild(p);
+      logOutput.scrollTop = logOutput.scrollHeight;
+    }
+
+    document.getElementById("addObserverBtn").addEventListener("click", () => {
+      const observerName = document.getElementById("observerName").value.trim();
+      if (observerName) {
+        const newObserver = new Observer(observerName);
+        subject.subscribe(newObserver);
+        logMessage(`${observerName} has been added as an observer!`);
+        document.getElementById("observerName").value = "";
+      } else {
+        logMessage("⚠️ Please enter a name for the observer.");
+      }
+    });
+
+    document.getElementById("notifyBtn").addEventListener("click", () => {
+      const message = "📬 Notification from Subject!";
+      subject.notify(message);
+    });
+  </script>
 
 </body>
 </html>
